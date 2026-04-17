@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 // The app entry wires the three feature modules onto window.DealFlow so
 // Livewire blade templates can find them at a deterministic path. This
@@ -8,9 +8,11 @@ describe('resources/js/app.js entry point', () => {
     const originalDealFlow = globalThis.window?.DealFlow;
 
     beforeEach(async () => {
-        // Re-import the module fresh so the side-effect (window assignment)
-        // runs inside the test context and is observable.
+        // ES module imports are cached, so clearing window.DealFlow and
+        // re-importing would be a no-op on later tests. resetModules drops
+        // the cache so the module's side effect runs again each time.
         globalThis.window.DealFlow = undefined;
+        vi.resetModules();
         await import('../app.js');
     });
 

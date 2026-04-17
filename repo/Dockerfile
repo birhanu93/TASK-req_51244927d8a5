@@ -37,7 +37,8 @@ RUN composer dump-autoload --optimize \
  && cp -n .env.example .env || true \
  && php artisan key:generate --force \
  && mkdir -p storage/framework/{cache,sessions,views} database \
- && touch database/database.sqlite
+ && touch database/database.sqlite \
+ && npm run build
 
 EXPOSE 8000
 

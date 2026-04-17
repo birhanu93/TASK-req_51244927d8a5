@@ -51,16 +51,13 @@ class Dashboard extends Component
         $weekStart = $now->copy()->startOfWeek();
 
         // Project volume trend, last 8 weeks
+        $weekExpr = DB::getDriverName() === 'sqlite'
+            ? "strftime('%Y-%W', created_at)"
+            : "to_char(created_at, 'IYYY-IW')";
         $weekly = DB::table('projects')
-            ->selectRaw("strftime('%Y-%W', created_at) as wk, COUNT(*) as c")
+            ->selectRaw("$weekExpr as wk, COUNT(*) as c")
             ->where('created_at', '>=', $now->copy()->subWeeks(8))
             ->groupBy('wk')->orderBy('wk')->get();
-        if (DB::getDriverName() !== 'sqlite') {
-            $weekly = DB::table('projects')
-                ->selectRaw("to_char(created_at, 'IYYY-IW') as wk, COUNT(*) as c")
-                ->where('created_at', '>=', $now->copy()->subWeeks(8))
-                ->groupBy('wk')->orderBy('wk')->get();
-        }
 
         $totalIntents = Intent::count();
         $claimed = Intent::whereIn('status', [IntentStatus::ACCEPTED, IntentStatus::WAITLISTED])->count();

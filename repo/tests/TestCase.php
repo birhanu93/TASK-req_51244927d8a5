@@ -7,6 +7,7 @@ use App\Models\Tenant;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
+use Illuminate\Support\Facades\DB;
 
 abstract class TestCase extends BaseTestCase
 {
@@ -19,6 +20,11 @@ abstract class TestCase extends BaseTestCase
             ['id' => 1],
             ['slug' => 'default', 'name' => 'Default', 'is_active' => true, 'settings' => ['recommender_enabled' => true]]
         );
+        // Explicit id insert doesn't advance the Postgres sequence, so a
+        // subsequent Tenant::create() without id would collide on id=1.
+        if (DB::connection()->getDriverName() === 'pgsql') {
+            DB::statement("SELECT setval(pg_get_serial_sequence('tenants', 'id'), (SELECT MAX(id) FROM tenants))");
+        }
     }
 
     protected function makeUser(string $role = Role::USER, ?int $tenantId = 1, array $attrs = []): User
