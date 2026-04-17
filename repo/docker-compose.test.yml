@@ -24,7 +24,7 @@ services:
         condition: service_healthy
     environment:
       APP_ENV: testing
-      APP_KEY: base64:dGVzdC1hcHAta2V5LXBsYWNlaG9sZGVyLWZvci1jaS0xMjM0NTY=
+      APP_KEY: base64:dGVzdHRlc3R0ZXN0dGVzdHRlc3R0ZXN0dGVzdHRlc3Q=
       DB_CONNECTION: pgsql
       DB_HOST: test-db
       DB_PORT: 5432
@@ -37,6 +37,10 @@ services:
       QUEUE_CONNECTION: sync
     volumes:
       - .:/app
+      # Preserve image-built dependencies from being hidden by the bind mount above.
+      - /app/vendor
+      - /app/node_modules
+      - /app/public/build
     working_dir: /app
     # The runner is invoked explicitly by run_tests.sh; no default start here.
     command: ["true"]

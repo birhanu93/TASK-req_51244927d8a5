@@ -30,6 +30,10 @@ services:
         condition: service_healthy
     volumes:
       - .:/app
+      # Preserve image-built dependencies from being hidden by the bind mount above.
+      - /app/vendor
+      - /app/node_modules
+      - /app/public/build
 
   queue:
     image: dealflow-insight-hub:dev
@@ -48,6 +52,9 @@ services:
       QUEUE_CONNECTION: database
     volumes:
       - .:/app
+      - /app/vendor
+      - /app/node_modules
+      - /app/public/build
 
   scheduler:
     image: dealflow-insight-hub:dev
@@ -65,6 +72,9 @@ services:
       DB_PASSWORD: dealflow_secret
     volumes:
       - .:/app
+      - /app/vendor
+      - /app/node_modules
+      - /app/public/build
 
   vite:
     image: dealflow-insight-hub:dev
@@ -74,6 +84,9 @@ services:
       - "5173:5173"
     volumes:
       - .:/app
+      - /app/vendor
+      - /app/node_modules
+      - /app/public/build
 
   db:
     image: postgres:15-alpine
