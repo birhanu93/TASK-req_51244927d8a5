@@ -1,0 +1,42 @@
+# Overlay used by run_tests.sh. Runs the full PHPUnit + Vitest suites against
+# an ephemeral Postgres instance inside a disposable container — no host PHP,
+# Node, or Composer required.
+services:
+  test-db:
+    image: postgres:15-alpine
+    environment:
+      POSTGRES_DB: dealflow_test
+      POSTGRES_USER: dealflow
+      POSTGRES_PASSWORD: dealflow_secret
+    tmpfs:
+      - /var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U dealflow -d dealflow_test"]
+      interval: 2s
+      timeout: 2s
+      retries: 30
+
+  test-runner:
+    build: .
+    image: dealflow-insight-hub:dev
+    depends_on:
+      test-db:
+        condition: service_healthy
+    environment:
+      APP_ENV: testing
+      APP_KEY: base64:dGVzdC1hcHAta2V5LXBsYWNlaG9sZGVyLWZvci1jaS0xMjM0NTY=
+      DB_CONNECTION: pgsql
+      DB_HOST: test-db
+      DB_PORT: 5432
+      DB_DATABASE: dealflow_test
+      DB_USERNAME: dealflow
+      DB_PASSWORD: dealflow_secret
+      BCRYPT_ROUNDS: "4"
+      CACHE_STORE: array
+      SESSION_DRIVER: array
+      QUEUE_CONNECTION: sync
+    volumes:
+      - .:/app
+    working_dir: /app
+    # The runner is invoked explicitly by run_tests.sh; no default start here.
+    command: ["true"]
