@@ -1,9 +1,9 @@
-# Single image that runs the Laravel (PHP 8.3) stack AND the Node 20 tooling
+# Single image that runs the Laravel (PHP 8.4) stack AND the Node 20 tooling
 # used by Vite + Vitest. Having both runtimes in one image means `run_tests.sh`
 # can execute the backend PHPUnit suite and the frontend Vitest suite inside
 # the same container — no host-side PHP/Node/Composer is required.
 
-FROM php:8.3-cli-bookworm
+FROM php:8.4-cli-bookworm
 
 ENV DEBIAN_FRONTEND=noninteractive \
     COMPOSER_ALLOW_SUPERUSER=1 \
@@ -14,9 +14,11 @@ RUN apt-get update \
  && apt-get install -y --no-install-recommends \
         git curl ca-certificates unzip libzip-dev libonig-dev libicu-dev \
         libxml2-dev zlib1g-dev libsqlite3-dev libpq-dev \
+        libpng-dev libjpeg-dev libfreetype6-dev \
  && curl -fsSL https://deb.nodesource.com/setup_${NODE_VERSION}.x | bash - \
  && apt-get install -y --no-install-recommends nodejs \
- && docker-php-ext-install pdo pdo_sqlite pdo_pgsql mbstring intl bcmath zip \
+ && docker-php-ext-configure gd --with-freetype --with-jpeg \
+ && docker-php-ext-install pdo pdo_sqlite pdo_pgsql mbstring intl bcmath zip gd \
  && curl -sS https://getcomposer.org/installer | php -- \
         --install-dir=/usr/local/bin --filename=composer \
  && apt-get clean \
